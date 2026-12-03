@@ -5,10 +5,10 @@ from . import i_mesh, i_model, i_transform
 from ..register.property_groups.level_model_properties import SAIO_LevelModel
 from ..external import CLevel, CLevelModel, CMeshConversionInfo
 
-class LevelConverter:
+class LevelImporter:
     _context: bpy.types.Context
-    _model_converter: i_model.ModelConverter
-    _mesh_converter: i_mesh.MeshConverter
+    _model_converter: i_model.ModelImporter
+    _mesh_converter: i_mesh.MeshImporter
 
     _ensure_static_order: bool
 
@@ -24,8 +24,8 @@ class LevelConverter:
     def __init__(
         self,
         context: bpy.types.Context,
-        model_converter: i_model.ModelConverter,
-        mesh_converter: i_mesh.MeshConverter,
+        model_converter: i_model.ModelImporter,
+        mesh_converter: i_mesh.MeshImporter,
         ensure_static_order: bool):
 
         self._context = context

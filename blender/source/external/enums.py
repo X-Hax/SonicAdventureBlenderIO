@@ -224,3 +224,9 @@ TEXTURE_PALETTE_HANDLING = [
     'EMBED',
     'IGNORE',
 ]
+
+ROTATION_MODE = [
+    'XYZ',
+    'ZYX',
+    'QUATERNION'
+]

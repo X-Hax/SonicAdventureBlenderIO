@@ -17,7 +17,7 @@ class SAIO_OT_Import_Model(BaseImportModelOperator):
     bl_label = "Sonic Adv. model (.*mdl/.nj)"
 
     filter_glob: StringProperty(
-        default="*.sa1mdl;*.sadxmdl;*.sa2mdl;*.sa2bmdl;*.nj;",
+        default="*.sa1mdl;*.sadxmdl;*.sa2mdl;*.sa2bmdl;*.nj;*.gj;",
         options={'HIDDEN'},
     )
 
@@ -79,6 +79,11 @@ class SAIO_OT_Import_Level(BaseImportModelOperator):
         default=True
     )
 
+    filter_glob: StringProperty(
+        default="*.sa1lvl;*.sadxlvl;*.sa2lvl;*.sa2blvl;",
+        options={'HIDDEN'},
+    )
+
     def draw(self, context: bpy.types.Context):
         super().draw(context)
         self.draw_panel_level(self.layout)
@@ -96,7 +101,7 @@ class SAIO_OT_Import_Level(BaseImportModelOperator):
     def _setup(self, context):
         super()._setup(context)
 
-        self.level_converter = i_level.LevelConverter(
+        self.level_converter = i_level.LevelImporter(
             context,
             self.model_converter,
             self.mesh_converter,

@@ -1,5 +1,7 @@
 from . import (
     import_operators, 
+    export_operators,
+    filehandlers,
     texture_name_operators, 
     texture_operators,
     material_operators,
@@ -9,6 +11,11 @@ from . import (
 to_register = [
     import_operators.SAIO_OT_Import_Model,
     import_operators.SAIO_OT_Import_Level,
+
+    export_operators.SAIO_OT_Export_Model,
+
+    filehandlers.SAIO_FH_Model,
+    filehandlers.SAIO_FH_Level,
 
     texture_operators.SAIO_OT_Textures_Add,
     texture_operators.SAIO_OT_Textures_Remove,

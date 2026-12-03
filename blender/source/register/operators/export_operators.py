@@ -1,0 +1,64 @@
+import os
+import bpy
+from bpy.props import StringProperty, BoolProperty
+
+from .base_export_operators import ExportModelBaseOperator
+
+from ..property_groups.scene_properties import SAIO_Scene
+
+from ...external import enums
+from ...exceptions import SAIODevException
+
+class SAIO_OT_Export_Model(ExportModelBaseOperator):
+    bl_idname = "saio.export_model"
+    bl_label = "Sonic Adv. model (.*mdl/.nj)"
+    bl_description = "Exports scene or selected items to an *mdl file."
+
+    filter_glob: StringProperty(
+        default="*.sa1mdl;*.sadxmdl;*.sa2mdl;*.sa2bmdl;*.nj;",
+        options={'HIDDEN'},
+    )
+
+    nj_file: BoolProperty(
+        name="NJ File",
+        description="Export as an NJ file",
+        default=False
+    )
+
+    def get_filename_ext(self, context):
+        file_type = context.scene.saio_scene.internal_file_format
+
+        if file_type == 'BASIC':
+            return ".sa1mdl"
+        elif file_type == 'BASICDX':
+            return ".sadxmdl"
+        elif file_type == 'CHUNK':
+            return ".sa2mdl"
+        elif file_type == 'GINJA':
+            return ".sa2bmdl"
+        else:
+            raise SAIODevException("Invalid file format")
+
+    def export(self, context):
+        super().export(context)
+
+        self.model_set_manager.evaluate_begin(context)
+        model_data = self.model_converter.assemble(self.object_manager.all_objects, None)
+        
+        export_data = model_data.convert_mesh_data(
+            self.model_set_manager,
+            self.mesh_converter
+        )
+
+        self.model_set_manager.evaluate_end()
+
+        saio_scene: SAIO_Scene = context.scene.saio_scene
+
+        export_data.name = os.path.splitext(os.path.basename(self.filepath))[0]
+        export_data.author = saio_scene.author
+        export_data.description = saio_scene.description
+        export_data.format = enums.FORMAT.index(saio_scene.internal_file_format)
+        export_data.chao_chunk = saio_scene.chao_chunk
+        export_data.rotation_mode = enums.ROTATION_MODE.index(self.rotation_mode)
+
+        return {'FINISHED'}

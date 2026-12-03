@@ -8,6 +8,7 @@ from . import texturename_panel, texture_panel, viewport_toolbar
 
 to_register = [
     menus.TOPBAR_MT_SAIO_Import,
+    menus.TOPBAR_MT_SAIO_Export,
 
     SAIO_PT_Scene,
     SAIO_PT_Mesh,

@@ -2,7 +2,7 @@ import os
 import bpy
 from bpy.props import StringProperty, BoolProperty
 
-from ...exceptions import SAIOUserException
+from ...exceptions import SAIOUserException, SAIODevException
 
 
 class SAIOBaseOperator(bpy.types.Operator):
@@ -20,7 +20,7 @@ class SAIOBaseOperator(bpy.types.Operator):
     def _execute(self, context: bpy.types.Context):
         return {'FINISHED'}
 
-    def execute(self, context):
+    def execute(self, context: bpy.types.Context):
         try:
             return self._execute(context)
         except SAIOUserException as e:
@@ -30,18 +30,18 @@ class SAIOBaseOperator(bpy.types.Operator):
 
 class SAIOBaseModalOperator(SAIOBaseOperator):
 
-    def _modal(self, context, event):
+    def _modal(self, context: bpy.types.Context, event: bpy.types.Event):
         self._execute(context)
         return {'RUNNING_MODAL'}
 
-    def modal(self, context, event):
+    def modal(self, context: bpy.types.Context, event: bpy.types.Event):
         try:
             return self._modal(context, event)
         except SAIOUserException as e:
             self.report({'ERROR'}, e.message)
             return {'CANCELLED'}
 
-    def _invoke(self, context, event):
+    def _invoke(self, context: bpy.types.Context, event: bpy.types.Event):
         return {'RUNNING_MODAL'}
 
 
@@ -91,7 +91,7 @@ class SAIOBaseFileLoadOperator(SAIOBaseOperator):
         self.filepath = filepath
         return changed
 
-    def _invoke(self, context, event):
+    def _invoke(self, context: bpy.types.Context, event: bpy.types.Event):
         self.correct_filepath(context)
         context.window_manager.fileselect_add(self)
         return {'RUNNING_MODAL'}
@@ -142,6 +142,9 @@ class SAIOBaseFileSaveOperator(SAIOBaseOperator):
         options={'HIDDEN'}
     )
 
+    def get_filename_ext(self, context: bpy.types.Context):
+        raise SAIODevException("Filename extension not implemented")
+
     def correct_filepath(self, context: bpy.types.Context):
         if self.directory_mode:
             if self.directory:
@@ -163,14 +166,14 @@ class SAIOBaseFileSaveOperator(SAIOBaseOperator):
 
             filepath = bpy.path.ensure_ext(
                 os.path.splitext(filepath)[0],
-                self.filename_ext,
+                self.get_filename_ext(context),
             )
 
         changed = filepath != self.filepath
         self.filepath = filepath
         return changed
 
-    def _invoke(self, context, event):
+    def _invoke(self, context: bpy.types.Context, event: bpy.types.Event):
         self.correct_filepath(context)
         context.window_manager.fileselect_add(self)
         return {'RUNNING_MODAL'}

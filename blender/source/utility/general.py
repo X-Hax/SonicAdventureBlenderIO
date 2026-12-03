@@ -55,3 +55,15 @@ def is_from_template(data: bpy.types.ID):
         return False
 
     return compare_path(get_template_path(), data.library.filepath)
+
+
+def remove_digit_prefix(name: str):
+    underscore = name.find("_")
+    if underscore == -1:
+        return name
+
+    for i in range(underscore):
+        if not name[i].isdigit():
+            return name
+
+    return name[underscore+1:]

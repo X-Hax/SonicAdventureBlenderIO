@@ -20,10 +20,10 @@ INVERSE_MESH_MATRICES = {
     ))
 }
 
-class ModelConverter:
+class ModelImporter:
 
     # Parameters
-    _mesh_converter: i_mesh.MeshConverter
+    _mesh_converter: i_mesh.MeshImporter
     _context: bpy.types.Context
 
     _ensure_order: bool
@@ -40,7 +40,7 @@ class ModelConverter:
 
     _c_nodes: list[CNode]
     _node_names: list[str]
-    _meshes: list[i_mesh.ConvertedMesh]
+    _meshes: list[i_mesh.ImportedMesh]
 
     _armature: bpy.types.Armature
     _armature_obj: bpy.types.Object
@@ -48,7 +48,7 @@ class ModelConverter:
 
     def __init__(
             self,
-            mesh_converter: i_mesh.MeshConverter,
+            mesh_converter: i_mesh.MeshImporter,
             context: bpy.types.Context,
             ensure_order: bool,
             force_armature: bool,
@@ -287,12 +287,12 @@ class ModelConverter:
             = mesh_obj.modifiers.new("Armature", 'ARMATURE')
         armature_modifier.object = self._armature_obj
 
-    def _setup_weighted_mesh(self, meshdata: i_mesh.ConvertedMesh):
+    def _setup_weighted_mesh(self, meshdata: i_mesh.ImportedMesh):
         mesh_obj = self._create_mesh_object(meshdata.mesh)
         self._align_with_bone_transforms(mesh_obj, meshdata.mesh_info.attached_node_index)
         self._setup_mesh_modifiers(mesh_obj)
 
-    def _setup_unweighted_mesh(self, mesh: i_mesh.ConvertedMesh):
+    def _setup_unweighted_mesh(self, mesh: i_mesh.ImportedMesh):
         mesh_obj = self._create_mesh_object(mesh.mesh)
 
         mesh_obj.parent_type = 'BONE'

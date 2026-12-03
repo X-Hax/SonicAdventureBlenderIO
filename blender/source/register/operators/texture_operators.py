@@ -146,31 +146,21 @@ class SAIO_OT_Textures_Export_Archive(TextureExportOperator):
     bl_idname = "saio.textures_exportarchive"
     bl_label = "Export as texture Archive"
 
-    filename_ext  = ".prs"
-
-    def check(self, context):
+    def get_filename_ext(self, context):
         texture_list = self.get_texture_list(context)
-
+        
         if texture_list.compress:
-            extension = '.prs'
+            return ".prs"
         elif texture_list.archive_format == 'PAK':
-            extension = '.pak'
+            return ".pak"
         elif texture_list.archive_format == 'GVM':
-            extension = '.gvm'
+            return ".gvm"
         elif texture_list.archive_format == 'PVM':
-            extension = '.pvm'
+            return ".pvm"
         elif texture_list.archive_format == 'PVMX':
-            extension = '.pvmx'
+            return ".pvmx"
         else:
             raise SAIODevException("Invalid archive format") 
-
-        no_ext, old_extension = os.path.splitext(self.filepath)
-
-        if old_extension != extension:
-            self.filepath = no_ext + extension
-            return True
-
-        return False
 
     def list_execute(
         self,
@@ -185,7 +175,8 @@ class SAIO_OT_Textures_Export_Pack(TextureExportOperator):
     bl_idname = "saio.textures_exportpack"
     bl_label = "Export as texture pack"
 
-    filename_ext  = ".txt"
+    def get_filename_ext(self, context):
+        return ".txt"
 
     def check(self, context):
         filename = os.path.basename(self.filepath)

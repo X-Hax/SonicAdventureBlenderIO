@@ -101,7 +101,8 @@ class SAIO_OT_TextureNames_Export(
     bl_label = "Export texture list"
     bl_description = "Export texture name list to a .satex file"
 
-    filename_ext = '.satex'
+    def get_filename_ext(self, context):
+        return ".satex"
 
     def list_execute(self, context, texture_names: SAIO_TextureNameList):
         with SAIONET.load():

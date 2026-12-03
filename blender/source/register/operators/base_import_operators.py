@@ -82,7 +82,8 @@ class BaseImportModelOperator(BaseImportOperator):
         items=(
             ('DEFAULT', "Default", "Import bones with the default orientation (the same as objects)"),
             ('XZ', "XZ", "Import bones with XZ orientation")
-        )
+        ),
+        default='DEFAULT'
     )
 
     bone_length_mode: EnumProperty(
@@ -165,11 +166,11 @@ class BaseImportModelOperator(BaseImportOperator):
     def _setup(self, context):
         super()._setup(context)
 
-        self.mesh_converter = i_mesh.MeshConverter(
+        self.mesh_converter = i_mesh.MeshImporter(
             self.armature_mesh_mode != 'DEFAULT'
         )
 
-        self.model_converter = i_model.ModelConverter(
+        self.model_converter = i_model.ModelImporter(
             self.mesh_converter,
             context,
             self.ensure_sibling_order,

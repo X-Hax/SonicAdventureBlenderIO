@@ -19,7 +19,7 @@ from ..external import (
 )
 from ..utility import progress_console, material_setup
 
-class ConvertedMesh:
+class ImportedMesh:
 
     mesh: bpy.types.Mesh
     mesh_info: CMeshConversionInfo
@@ -35,7 +35,7 @@ class ConvertedMesh:
         self.mesh_info = mesh_info
         self.has_weights = has_weights
 
-class MeshConverter:
+class MeshImporter:
 
     # Parameters
     _force_weights: bool
@@ -311,10 +311,10 @@ class MeshConverter:
         self._convert_texcoords()
         self._convert_polygon_attributes()
 
-        return ConvertedMesh(self._mesh, mesh_info, has_weights)
+        return ImportedMesh(self._mesh, mesh_info, has_weights)
 
 
-    def convert_meshes(self, container_name: str, node_names: list[str] | None, for_armature: bool, mesh_infos: list[CMeshConversionInfo]) -> list[ConvertedMesh]:
+    def convert_meshes(self, container_name: str, node_names: list[str] | None, for_armature: bool, mesh_infos: list[CMeshConversionInfo]) -> list[ImportedMesh]:
         progress_console.start("Converting Meshes", len(mesh_infos))
 
         self._container_name = container_name
