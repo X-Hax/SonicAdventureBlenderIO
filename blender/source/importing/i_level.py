@@ -148,7 +148,7 @@ class LevelImporter:
 
         self._cleanup_collections()
 
-        return self._collection, model
+        return self._collection
 
     def reset(self):
         self._mesh_converter.reset()

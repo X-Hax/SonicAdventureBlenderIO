@@ -145,17 +145,19 @@ class ModelData:
                     continue
 
                 model_set = model_set_manager.obj_mesh_mapping[node.source]
-                mesh = mesh_converter.convert(model_set, node.model_matrix, False)
+                mesh = mesh_converter.convert(model_set, node.model_matrix, None)
                 mesh.attached_node_index = index
 
                 meshes.append(mesh)
         else:
 
+            bone_name_list = [(n.source.name, n.model_matrix) for n in self.nodes]
+
             for armature_mesh_object in self.armature_mesh_objects:
-                model_matrix = self.armature_object.matrix_world.inverted_safe() @ armature_mesh_object.matrix_world
+                model_matrix = armature_mesh_object.matrix_world
                 model_set = model_set_manager.obj_mesh_mapping[armature_mesh_object]
 
-                mesh = mesh_converter.convert(model_set, model_matrix, True)
+                mesh = mesh_converter.convert(model_set, model_matrix, bone_name_list)
                 meshes.append(mesh)
 
             for bone_name, bone_mesh_objects in self.bone_mesh_objects.items():
@@ -165,7 +167,7 @@ class ModelData:
                     model_matrix = self.nodes[index].model_matrix.inverted_safe() @ mesh_object.matrix_world
                     model_set = model_set_manager.obj_mesh_mapping[mesh_object]
 
-                    mesh = mesh_converter.convert(model_set, model_matrix, False)
+                    mesh = mesh_converter.convert(model_set, model_matrix, None)
                     mesh.attached_node_index = index
                     meshes.append(mesh)
         

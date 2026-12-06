@@ -23,7 +23,7 @@ namespace SAIO.NET.External.Structs
 		internal readonly LevelModel ToInternal(RotationMode rotationMode)
 		{
 			return new(
-				node.ToInternal(new(null, rotationMode)),
+				node.ToInternal(new(null, null, rotationMode)),
 				meshIndex,
 				unchecked((uint)blockbit),
 				unchecked((uint)surfaceAttributes)

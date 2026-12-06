@@ -3,13 +3,14 @@ import bpy
 from bpy.props import (
     BoolProperty,
     StringProperty,
-    EnumProperty
+    EnumProperty,
+    FloatProperty
 )
 
 from .base_operators import SAIOBaseFileSaveOperator
 from ...exceptions import SAIOUserException, SAIODevException
 
-from ...external import SAIONET
+from ...external import SAIONET, CMeshConverterParameters
 from ...exporting import o_object_manager, o_modelset, o_model, o_mesh
 from ...utility import progress_console
 from ...utility.draw import col_prop
@@ -125,12 +126,6 @@ class ExportObjectSelectionOperator(ExportOperator):
 
 class ExportModelBaseOperator(ExportObjectSelectionOperator):
 
-    apply_modifiers: BoolProperty(
-        name="Apply modifiers",
-        description="Apply modifiers before exporting",
-        default=True
-    )
-
     apply_poses: BoolProperty(
         name="Apply poses",
         description="Apply armature poses before exporting",
@@ -181,6 +176,44 @@ class ExportModelBaseOperator(ExportObjectSelectionOperator):
         default=False
     )
 
+    apply_modifiers: BoolProperty(
+        name="Apply modifiers",
+        description="Apply modifiers before exporting",
+        default=True
+    )
+
+    split_weighted: BoolProperty(
+        name="Split weighted",
+        description="Whether to split weighted meshes into per-node segments if the target format does not support weights",
+        default=True
+    )
+
+    use_meta_weights: BoolProperty(
+        name="Use meta-weights",
+        description="Whether to use metadata weights when exporting basic meshes",
+        default=True
+    )
+
+    high_precision_weights: BoolProperty(
+        name="High precision weights",
+        description="Use 16 bit weights instead of 8 bit weights when exporting to chunk",
+        default=False
+    )
+
+    merge_vertices: BoolProperty(
+        name="Merge vertices",
+        description="Merge vertices that are close together than a specified distance",
+        default=True
+    )
+
+    vertex_merge_distance: FloatProperty(
+        name="Vertex merge distance",
+        description="Distance between vertices below which they should be merged",
+        min=0,
+        max=1,
+        default=0.001
+    )
+
     def draw_panel_nodes(self, layout: bpy.types.UILayout):
         header, body = layout.panel(
             "SAIO_export_nodes", default_closed=True)
@@ -196,7 +229,7 @@ class ExportModelBaseOperator(ExportObjectSelectionOperator):
 
         return body
 
-    def draw_panel_geometry(self, layout: bpy.types.UILayout):
+    def draw_panel_geometry(self, layout: bpy.types.UILayout, context: bpy.types.Context):
         header, body = layout.panel(
             "SAIO_export_geometry", default_closed=True)
         header.label(text="Geometry")
@@ -205,12 +238,23 @@ class ExportModelBaseOperator(ExportObjectSelectionOperator):
             body.use_property_split = True
             col_prop(body, self, "apply_modifiers")
 
+            if context.scene.saio_scene.internal_file_format in {'BASIC', 'BASICDX'}:
+                col_prop(body, self, "use_meta_weights")
+
+            if context.scene.saio_scene.internal_file_format == 'CHUNK':
+                col_prop(body, self, "high_precision_weights")
+            else:
+                col_prop(body, self, "split_weighted")
+
+            col_prop(body, self, "merge_vertices")
+            body.prop(self, "vertex_merge_distance")
+
         return body
 
     def draw(self, context: bpy.types.Context):
         super().draw(context)
         self.draw_panel_nodes(self.layout)
-        self.draw_panel_geometry(self.layout)
+        self.draw_panel_geometry(self.layout, context)
 
     def setup(self, context):
         super().setup(context)
@@ -235,4 +279,12 @@ class ExportModelBaseOperator(ExportObjectSelectionOperator):
 
         self.mesh_converter = o_mesh.MeshExporter(
             context
+        )
+
+        self.converter_parameters = CMeshConverterParameters(
+            split_weighted=self.split_weighted,
+            use_meta_weights=self.use_meta_weights,
+            high_precision_weights=self.high_precision_weights,
+            merge_vertices=self.merge_vertices,
+            vertex_merge_distance=self.vertex_merge_distance,
         )

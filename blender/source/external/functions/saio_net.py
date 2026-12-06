@@ -132,6 +132,15 @@ FUNCTIONS = {
         ),
         structs.CArray,
     ),
+    "model_write_file": (
+        (
+            ctypes.c_wchar_p,
+            ctypes.POINTER(structs.CModel),
+            ctypes.c_bool,
+            structs.CMeshConverterParameters,
+        ),
+        None,
+    ),
     "level_read_files": (
         (
             ctypes.POINTER(ctypes.c_wchar_p),

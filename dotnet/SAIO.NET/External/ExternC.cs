@@ -1,5 +1,6 @@
 ﻿using SA3D.Archival.Textures;
 using SA3D.Common.IO;
+using SA3D.Modeling.Convert;
 using SAIO.NET.External.Structs;
 using SAIO.NET.Internal;
 using SAIO.NET.Internal.Texturing;
@@ -334,6 +335,23 @@ namespace SAIO.NET.External
 			{
 				ErrorHandler.HandleError(exception);
 				return default;
+			}
+		}
+
+		[UnmanagedCallersOnly(EntryPoint = "model_write_file")]
+		public static void ModelWriteFile(char* filepath, CModel* model, bool nj, CMeshConverterParameters parameters)
+		{
+			try
+			{
+				string filepathString = Util.ToString(filepath) ?? throw new NullReferenceException("No filepath");
+				Model internalModel = model->ToInternal();
+				WeightedMeshConverterParameters internalParameters = parameters.ToInternal<CMeshConverterParameters, WeightedMeshConverterParameters>();
+
+				internalModel.WriteToFile(filepathString, nj, internalParameters);
+			}
+			catch (Exception exception)
+			{
+				ErrorHandler.HandleError(exception);
 			}
 		}
 

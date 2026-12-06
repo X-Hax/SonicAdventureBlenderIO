@@ -41,9 +41,9 @@ namespace SAIO.NET.External.Structs
 		public CGinjaTexGenParameter ginjaTexGenParameter;
 		public bool ginjaUseVertexColorForDiffuse;
 		public bool ginjaUseVertexColorForAmbient;
-		public byte ginjaTextureSlot;
 
 		public byte polygonAttributeCount;
+		public bool forceIncludeTextureCoordinates;
 
 
 		public static CMaterial FromInternal(WeightedMaterial material)
@@ -77,8 +77,8 @@ namespace SAIO.NET.External.Structs
 				ginjaTexGenParameter = CGinjaTexGenParameter.FromInternal(material.GinjaTexGenParameter),
 				ginjaUseVertexColorForDiffuse = material.GinjaUseVertexColorForDiffuse,
 				ginjaUseVertexColorForAmbient = material.GinjaUseVertexColorForAmbient,
-				ginjaTextureSlot = material.GinjaTextureSlot,
-				polygonAttributeCount = material.PolygonAttributeCount
+				polygonAttributeCount = material.PolygonAttributeCount,
+				forceIncludeTextureCoordinates = material.ForceIncludeTextureCoordinates
 			};
 		}
 
@@ -113,8 +113,8 @@ namespace SAIO.NET.External.Structs
 				GinjaTexGenParameter = ginjaTexGenParameter.ToInternal<CGinjaTexGenParameter, GinjaTexGenParameter>(),
 				GinjaUseVertexColorForDiffuse = ginjaUseVertexColorForDiffuse,
 				GinjaUseVertexColorForAmbient = ginjaUseVertexColorForAmbient,
-				GinjaTextureSlot = ginjaTextureSlot,
-				PolygonAttributeCount = polygonAttributeCount
+				PolygonAttributeCount = polygonAttributeCount,
+				ForceIncludeTextureCoordinates = forceIncludeTextureCoordinates
 			};
 		}
 
@@ -149,8 +149,8 @@ namespace SAIO.NET.External.Structs
 			hash.Add(ginjaTexGenParameter);
 			hash.Add(ginjaUseVertexColorForDiffuse);
 			hash.Add(ginjaUseVertexColorForAmbient);
-			hash.Add(ginjaTextureSlot);
 			hash.Add(polygonAttributeCount);
+			hash.Add(forceIncludeTextureCoordinates);
 			return hash.ToHashCode();
 		}
 	}

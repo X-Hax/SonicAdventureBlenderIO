@@ -126,7 +126,6 @@ class MeshImporter:
 
         ginja_mat.vertex_color_for_diffuse = material.ginja_use_vertex_color_for_diffuse
         ginja_mat.vertex_color_for_ambient = material.ginja_use_vertex_color_for_ambient
-        ginja_mat.texture_slot = material.ginja_texture_slot
 
         ginja_mat.tevstg_stage = material.ginja_tev_stage_parameter.tev_stage
         ginja_mat.tevstg_tex_coord = material.ginja_tev_stage_parameter.tex_coord
@@ -137,6 +136,8 @@ class MeshImporter:
         ginja_mat.texgen_type = enums.GINJA_TEXGEN_TYPE[material.ginja_tex_gen_parameter.tex_gen_type]
         ginja_mat.texgen_source = enums.GINJA_TEXGEN_SOURCE[material.ginja_tex_gen_parameter.tex_gen_source]
         ginja_mat.texgen_matrix_id = enums.GINJA_MATRIX_ID[material.ginja_tex_gen_parameter.matrix_id]
+
+        saio_mat.force_include_uvs = material.force_include_texture_coordinates
 
         return result
 
@@ -288,6 +289,7 @@ class MeshImporter:
         saio_mesh: SAIO_Mesh = self._mesh.saio_mesh
         saio_mesh.volume_mesh = mesh_info.volume_mesh
         if mesh_info.chunk_vertex_type <= 20:
+            saio_mesh.override_chunk_output = True
             saio_mesh.chunk_vertex_type = enums.CHUNK_VERTEX_TYPE[mesh_info.chunk_vertex_type]
 
         if mesh_info.mesh.vertices_size == 0:

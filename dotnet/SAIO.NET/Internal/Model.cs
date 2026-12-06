@@ -3,12 +3,14 @@ using SA3D.Modeling.Convert;
 using SA3D.Modeling.File;
 using SA3D.Modeling.File.MetaData;
 using SA3D.Modeling.File.MetaData.Blocks;
+using SA3D.Modeling.Mesh;
 using SA3D.Modeling.ObjectData;
 using SA3D.Modeling.Structs;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 
 namespace SAIO.NET.Internal
 {
@@ -89,6 +91,37 @@ namespace SAIO.NET.Internal
 			}
 
 			return [.. result];
+		}
+	
+		public void WriteToFile(string filepath, bool nj, WeightedMeshConverterParameters parameters)
+		{
+			string meshesJson = JsonSerializer.Serialize(Meshes.MeshInfo.ToArray(), JsonSourceGenerationContext.Default.MeshConversionInfoArray);
+			string nodesJson = JsonSerializer.Serialize(RootNode, JsonSourceGenerationContext.Default.Node);
+
+			File.WriteAllText(filepath + ".meshes.json", meshesJson);
+			File.WriteAllText(filepath + ".nodes.json", nodesJson);
+
+			var meshFormat = Format switch
+			{
+				Format.Basic or Format.BasicDX => MeshFormat.Basic,
+				Format.Chunk => MeshFormat.Chunk,
+				Format.Ginja => MeshFormat.Ginja,
+				_ => throw new InvalidOperationException("Invalid format"),
+			};
+
+			Meshes.ConvertWeighted(RootNode, meshFormat, parameters);
+
+			ModelFile file = new(RootNode)
+			{
+				Format = Format,
+				NJFile = nj
+			};
+
+			file.MetaData.Blocks.Add(new AuthorMetaDataBlock() { Value = Author });
+			file.MetaData.Blocks.Add(new DescriptionMetaDataBlock() { Value = Description });
+			file.MetaData.Blocks.Add(Util.ToolMetaDataBlock);
+
+			file.WriteToFile(filepath);
 		}
 	}
 }

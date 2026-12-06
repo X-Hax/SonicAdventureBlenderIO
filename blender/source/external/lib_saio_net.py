@@ -157,6 +157,11 @@ class SAIONET(ExternalLibrary):
 
         return util.array_to_list(array, POINTER(CModel))
 
+    @classmethod
+    def model_write_file(cls, filepath: str, model: TPointer[CModel], nj: bool, parameters: CMeshConverterParameters):
+        c_filepath = c_wchar_p(filepath)
+        cls._lib().model_write_file(c_filepath, model, nj, parameters)
+
     ################################################################################################
     # Level
 

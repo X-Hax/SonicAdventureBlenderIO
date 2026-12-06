@@ -8,6 +8,7 @@ from bpy.props import (
 
 from .texture_properties import SAIO_TextureList
 from .texturename_properties import SAIO_TextureNameList
+from .chunk_properties import ChunkProperties
 
 from ...utility.general import get_addon_preferences
 
@@ -37,7 +38,7 @@ def _get_file_format(saio_scene):
 def _set_file_format(saio_scene, value):
     saio_scene.internal_file_format = _get_file_format_items(saio_scene, bpy.context)[value][0]
 
-class SAIO_Scene(bpy.types.PropertyGroup):
+class SAIO_Scene(bpy.types.PropertyGroup, ChunkProperties):
     author: StringProperty(
         name="Author",
         description="The creator of this file",

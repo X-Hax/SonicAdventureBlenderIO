@@ -200,8 +200,8 @@ class SAIO_PT_Material(PropertiesPanel):
         menu.prop(saio_material, "texturing_mode")
 
         env_layout = menu.column()
-        env_layout.active = saio_material.texturing_mode=='ENV'
-        col_prop(env_layout, saio_material, "env_include_uvs")
+        env_layout.active = saio_material.texturing_mode == 'ENV' or not saio_material.use_texture
+        col_prop(env_layout, saio_material, "force_include_uvs")
 
         uv_layout = menu.column()
         uv_layout.active = saio_material.texturing_mode=='UV' or saio_material.env_include_uvs

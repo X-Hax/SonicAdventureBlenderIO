@@ -6,7 +6,7 @@ from bpy.props import (
 
 from .base_import_operators import BaseImportModelOperator
 
-from ...utility import progress_console
+from ...utility import chunk_utils, progress_console
 from ...utility.draw import col_prop
 from ...external import SAIONET, enums, CModel, CLevel
 from ...importing import i_level
@@ -53,6 +53,9 @@ class SAIO_OT_Import_Model(BaseImportModelOperator):
             self.mesh_converter.setup_materials(context)
 
             self.model_converter.reset()
+
+            if scene.saio_scene.internal_file_format == 'CHUNK':
+                chunk_utils.scene_chunk_settings_from_objects(scene, collection.all_objects)
 
         progress_console.update("Importing data")
 
@@ -133,8 +136,11 @@ class SAIO_OT_Import_Level(BaseImportModelOperator):
             scene.saio_scene.internal_file_format = enums.FORMAT[level.format]
             scene.saio_scene.scene_type = 'LVL'
 
-            self.level_converter.convert_level(level)
+            collection = self.level_converter.convert_level(level)
             self.level_converter.reset()
+
+            if scene.saio_scene.internal_file_format == 'CHUNK':
+                chunk_utils.scene_chunk_settings_from_objects(scene, collection.all_objects)
 
         progress_console.update("Importing data")
 

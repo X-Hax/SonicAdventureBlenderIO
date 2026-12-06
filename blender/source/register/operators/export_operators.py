@@ -1,12 +1,12 @@
 import os
-import bpy
+from ctypes import pointer
 from bpy.props import StringProperty, BoolProperty
 
 from .base_export_operators import ExportModelBaseOperator
 
 from ..property_groups.scene_properties import SAIO_Scene
 
-from ...external import enums
+from ...external import SAIONET, enums
 from ...exceptions import SAIODevException
 
 class SAIO_OT_Export_Model(ExportModelBaseOperator):
@@ -60,5 +60,7 @@ class SAIO_OT_Export_Model(ExportModelBaseOperator):
         export_data.format = enums.FORMAT.index(saio_scene.internal_file_format)
         export_data.chao_chunk = saio_scene.chao_chunk
         export_data.rotation_mode = enums.ROTATION_MODE.index(self.rotation_mode)
+
+        SAIONET.model_write_file(self.filepath, pointer(export_data), self.nj_file, self.converter_parameters)
 
         return {'FINISHED'}

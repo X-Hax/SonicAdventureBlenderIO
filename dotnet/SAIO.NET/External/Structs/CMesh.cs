@@ -48,7 +48,10 @@ namespace SAIO.NET.External.Structs
 				Util.To2DArray<CCorner, WeightedCorner>(triangleSets, triangleSetsSize, triangleSetSizes) ?? throw new NullReferenceException("triangleSets is null"),
 				Util.ToArray<CMaterial, WeightedMaterial>(materials, triangleSetsSize) ?? throw new NullReferenceException("materials is null"),
 				Util.ToString(label)
-			);
+			)
+			{
+				WeightNodeIndexMap = Util.ToArray(weightNodeIndexMap, weightNodeIndexMapSize)
+			};
 		}
 
 		readonly WeightedMesh IConvertInternal<WeightedMesh>.ToInternal()

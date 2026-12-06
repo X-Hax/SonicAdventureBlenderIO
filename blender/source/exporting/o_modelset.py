@@ -24,22 +24,25 @@ def _get_export_modifiers(obj: bpy.types.Object):
 class ModelSet:
 
     obj: bpy.types.Object
+    is_object_mesh: bool
     armature_deform_object: bpy.types.Object | None
 
     _disabled_modifiers: list[bpy.types.Modifier]
+    _edge_split_modifier: bpy.types.EdgeSplitModifier | None
     _triangulate_modifier: bpy.types.TriangulateModifier | None
 
     evaluated_object: bpy.types.Object | None
     evaluated_mesh: bpy.types.Mesh | None
     evaluated_shape_positions: list[list[Vector]] | None
 
-    def __init__(self, obj: bpy.types.Object):
+    def __init__(self, obj: bpy.types.Object, is_object_mesh: bool):
 
         self.obj = obj
+        self.is_object_mesh = True
         self.armature_deform_object = None
-        self.attached_bone_name = None
 
         self._disabled_modifiers = []
+        self._edge_split_modifier = None
         self._triangulate_modifier = None
 
         self.evaluated_object = None
@@ -63,6 +66,11 @@ class ModelSet:
             if modifier not in export_modifiers or not apply_modifiers:
                 self._disabled_modifiers.append(modifier)
                 modifier.show_viewport = False
+
+        # add edge split modifier
+        self._edge_split_modifier = self.obj.modifiers.new("ExportEdgeSplit", 'EDGE_SPLIT')
+        self._edge_split_modifier.use_edge_angle = False
+        self._edge_split_modifier.use_edge_sharp = True
 
         # add triangulate modifier
         self._triangulate_modifier = self.obj.modifiers.new("ExportTriangulate", 'TRIANGULATE')
@@ -178,7 +186,7 @@ class ModelSetManager:
                     model_set = self.model_set_lut[obj.data]
 
             if model_set is None:
-                model_set = ModelSet(obj)
+                model_set = ModelSet(obj, isinstance(lut_key, bpy.types.Object))
                 model_set.armature_deform_object = parent if has_armature_deform else None
                 self.model_set_lut[lut_key] = model_set
 

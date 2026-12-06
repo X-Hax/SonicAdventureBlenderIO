@@ -1,6 +1,12 @@
 import bpy
+
 from .base_panel import PropertiesPanel
-from ..property_groups.mesh_properties import SAIO_Mesh, WEIGHTED_VERTEX_CHUNKS, USER_ATTRIBUTE_VERTEX_CHUNKS
+from . import chunk_panel 
+
+from ..property_groups.scene_properties import SAIO_Scene
+from ..property_groups.mesh_properties import SAIO_Mesh
+from ..property_groups.chunk_properties import WEIGHTED_VERTEX_CHUNKS, USER_ATTRIBUTE_VERTEX_CHUNKS
+
 from ...utility.draw import col_prop
 
 
@@ -11,6 +17,7 @@ class SAIO_PT_Mesh(PropertiesPanel):
     @staticmethod
     def draw_chunk_properties(
         layout: bpy.types.UILayout,
+        scene_properties: SAIO_Scene,
         mesh_properties: SAIO_Mesh):
 
         header, body = layout.panel("saio_mesh_chunk")
@@ -26,40 +33,40 @@ class SAIO_PT_Mesh(PropertiesPanel):
         type_layout = body.column()
         type_layout.active = mesh_properties.override_chunk_output
 
-        col_prop(type_layout, mesh_properties, "volume_mesh")
-        type_layout.separator(type="LINE")
+        chunk_panel.draw_chunk_vertex_panel(type_layout, mesh_properties)
 
-        type_layout.prop(mesh_properties, "chunk_vertex_contents")
+        if mesh_properties.override_chunk_output:
+            chunk_vertex_type = mesh_properties.chunk_vertex_type
+            chunk_polygon_attributes_mode = mesh_properties.chunk_polygon_attributes_mode
+        else:
+            chunk_vertex_type = scene_properties.chunk_vertex_type
+            chunk_polygon_attributes_mode = scene_properties.chunk_polygon_attributes_mode
 
-        if mesh_properties.chunk_vertex_contents != 'AUTO':
-            type_layout.prop(mesh_properties, "chunk_vertex_format")
-        
-        nonweight_layout = type_layout.column()
-        nonweight_layout.active = mesh_properties.chunk_vertex_type == 'AUTO' or mesh_properties.chunk_vertex_type in WEIGHTED_VERTEX_CHUNKS
-        col_prop(nonweight_layout, mesh_properties, "force_binary_weights")
-
-        vertex_user_attrib_layout = type_layout.column()
-        vertex_user_attrib_layout.active = mesh_properties.chunk_vertex_type in USER_ATTRIBUTE_VERTEX_CHUNKS
+        vertex_user_attrib_layout = body.column()
+        vertex_user_attrib_layout.active = chunk_vertex_type in USER_ATTRIBUTE_VERTEX_CHUNKS
         vertex_user_attrib_layout.prop(mesh_properties, "chunk_vertex_attributes")
 
-        type_layout.separator(type="LINE")
+        body.separator(type="LINE")
 
-        type_layout.prop(mesh_properties, "chunk_polygon_attributes_mode")
-        type_layout.prop(mesh_properties, "chunk_polygon_attributes_1")
+        attributes_mode_layout = body.column()
+        attributes_mode_layout.active = mesh_properties.override_chunk_output
+        chunk_panel.draw_chunk_polygon_panel(attributes_mode_layout, mesh_properties)
 
-        poly_attrib_2_layout = type_layout.column()
-        poly_attrib_2_layout.active = mesh_properties.chunk_polygon_attributes_mode != 'MERGED_SINGLE'
+        body.prop(mesh_properties, "chunk_polygon_attributes_1")
+
+        poly_attrib_2_layout = body.column()
+        poly_attrib_2_layout.active = chunk_polygon_attributes_mode != 'MERGED_SINGLE'
         poly_attrib_2_layout.prop(mesh_properties, "chunk_polygon_attributes_2")
 
-        poly_attrib_3_layout = type_layout.column()
-        poly_attrib_3_layout.active = mesh_properties.chunk_polygon_attributes_mode != 'SINGLE_MERGED'
+        poly_attrib_3_layout = body.column()
+        poly_attrib_3_layout.active = chunk_polygon_attributes_mode != 'SINGLE_MERGED'
         poly_attrib_3_layout.prop(mesh_properties, "chunk_polygon_attributes_3")
 
 
     @staticmethod
     def draw_mesh_properties(
             layout: bpy.types.UILayout,
-            file_format: str,
+            scene_properties: SAIO_Scene,
             mesh_properties: SAIO_Mesh):
 
         layout.use_property_split = True
@@ -69,8 +76,8 @@ class SAIO_PT_Mesh(PropertiesPanel):
         layout.prop(mesh_properties, "color_mode")
         col_prop(layout, mesh_properties, "no_bounds")
 
-        if file_format == 'CHUNK':
-            SAIO_PT_Mesh.draw_chunk_properties(layout, mesh_properties)
+        if scene_properties.internal_file_format == 'CHUNK':
+            SAIO_PT_Mesh.draw_chunk_properties(layout, scene_properties, mesh_properties)
 
 
     # === overriden methods === #
@@ -93,6 +100,6 @@ class SAIO_PT_Mesh(PropertiesPanel):
 
         SAIO_PT_Mesh.draw_mesh_properties(
             self.layout,
-            context.scene.saio_scene.internal_file_format,
+            context.scene.saio_scene,
             context.active_object.data.saio_mesh)
             

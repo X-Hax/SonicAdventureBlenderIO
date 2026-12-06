@@ -198,9 +198,9 @@ class SAIO_Material(bpy.types.PropertyGroup):
         default="UV"
     )
 
-    env_include_uvs: BoolProperty(
+    force_include_uvs: BoolProperty(
         name="Include UVs",
-        description="When enabling \"environment mapped\", UVs are not exported. Enable this to export them regardless"
+        description="Force include texture coordinates in the export, even if use_texture is disabled or if using environment mapping"
     )
 
 

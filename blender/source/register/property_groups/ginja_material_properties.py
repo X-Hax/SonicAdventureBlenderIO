@@ -19,13 +19,6 @@ class SAIO_Material_Ginja(bpy.types.PropertyGroup):
         default=False
     )
 
-    texture_slot: IntProperty(
-        name="Texture slot",
-        description="The texture slot to use (ginja only)",
-        min=0, max=3,
-        default=0
-    )
-
     # ===== Tev stage =====
 
     tevstg_manual: BoolProperty(

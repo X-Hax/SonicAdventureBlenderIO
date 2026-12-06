@@ -61,11 +61,13 @@ namespace SAIO.NET.External.Structs
 
 		internal readonly struct ToInternalContext
 		{
+			public readonly CNode[]? rawNodes;
 			public readonly Node[]? nodes;
 			public readonly RotationMode rotationMode;
 
-			public ToInternalContext(Node[]? nodes, RotationMode rotationMode)
+			public ToInternalContext(CNode[]? rawNodes, Node[]? nodes, RotationMode rotationMode)
 			{
+				this.rawNodes = rawNodes;
 				this.nodes = nodes;
 				this.rotationMode = rotationMode;
 			}
@@ -90,15 +92,7 @@ namespace SAIO.NET.External.Structs
 				result.SetRotationZYX(true, RotationUpdateMode.Keep);
 			}
 
-			Matrix4x4.Decompose
-				(transform,
-				out Vector3 scale,
-				out Quaternion quaternion,
-				out Vector3 position
-			);
-
-			result.UpdateTransforms(position, quaternion, scale);
-
+			Matrix4x4 localMatrix;
 			if(parentIndex != -1)
 			{
 				if(context.nodes == null)
@@ -107,7 +101,23 @@ namespace SAIO.NET.External.Structs
 				}
 
 				context.nodes[parentIndex].AppendChild(result);
+				Matrix4x4.Invert(context.rawNodes![parentIndex].transform, out localMatrix);
+				localMatrix = transform * localMatrix;
 			}
+			else
+			{
+				localMatrix = transform;
+			}
+
+			Matrix4x4.Decompose(
+				localMatrix,
+				out Vector3 scale,
+				out Quaternion quaternion,
+				out Vector3 position
+			);
+
+			result.UpdateTransforms(position, quaternion, scale);
+
 
 			return result;
 		}
@@ -115,7 +125,7 @@ namespace SAIO.NET.External.Structs
 		internal static Node ArrayToInternal(CNode* nodes, int nodesSize, RotationMode rotationMode)
 		{
 			Node[] resultNodes = new Node[nodesSize];
-			ToInternalContext context = new(resultNodes, rotationMode);
+			ToInternalContext context = new(Util.ToArray(nodes, nodesSize), resultNodes, rotationMode);
 
 			for(int i = 0; i < nodesSize; i++)
 			{
