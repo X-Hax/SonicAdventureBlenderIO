@@ -48,6 +48,8 @@ class MeshExporter:
             is_weighted: bool):
         
         result = CMeshConversionInfo()
+        result.mesh.label = self._model_set.obj.name if self._model_set.is_object_mesh else self._model_set.obj.data.name
+
         saio_mesh: SAIO_Mesh = model_set.evaluated_mesh.saio_mesh
 
         if saio_mesh.color_mode == 'INCLUDE':
@@ -55,7 +57,7 @@ class MeshExporter:
             result.has_specular_colors = True
         elif saio_mesh.color_mode == 'AUTO':
             diffuse_candidates = [ca for ca in model_set.evaluated_mesh.color_attributes if ca.name.lower() != 'specular']
-            result.has_diffuse_colors = len(diffuse_candidates) > 1
+            result.has_diffuse_colors = len(diffuse_candidates) > 0
             result.has_specular_colors = len(diffuse_candidates) < len(model_set.evaluated_mesh.color_attributes)
         else:
             result.has_diffuse_colors = False

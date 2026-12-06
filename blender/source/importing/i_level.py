@@ -2,6 +2,7 @@ import bpy
 
 from . import i_mesh, i_model, i_transform
 
+from ..register.property_groups.level_properties import SAIO_Level
 from ..register.property_groups.level_model_properties import SAIO_LevelModel
 from ..external import CLevel, CLevelModel, CMeshConversionInfo
 
@@ -138,6 +139,12 @@ class LevelImporter:
     def convert_level(self, level: CLevel):
         self._level = level
         self._objects = []
+
+        props: SAIO_Level = self._context.scene.saio_scene.level
+        props.name = level.name
+        props.draw_distance = level.draw_distance 
+        props.tex_file_name = level.texture_file_name
+        props.tex_list_pointer = level.texture_list_address
 
         self._setup_collections()
         self._setup_meshes()

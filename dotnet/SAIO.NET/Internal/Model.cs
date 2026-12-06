@@ -4,6 +4,8 @@ using SA3D.Modeling.File;
 using SA3D.Modeling.File.MetaData;
 using SA3D.Modeling.File.MetaData.Blocks;
 using SA3D.Modeling.Mesh;
+using SA3D.Modeling.Mesh.Chunk;
+using SA3D.Modeling.Mesh.Chunk.PolyChunks;
 using SA3D.Modeling.ObjectData;
 using SA3D.Modeling.Structs;
 using System;
@@ -95,13 +97,13 @@ namespace SAIO.NET.Internal
 	
 		public void WriteToFile(string filepath, bool nj, WeightedMeshConverterParameters parameters)
 		{
-			string meshesJson = JsonSerializer.Serialize(Meshes.MeshInfo.ToArray(), JsonSourceGenerationContext.Default.MeshConversionInfoArray);
-			string nodesJson = JsonSerializer.Serialize(RootNode, JsonSourceGenerationContext.Default.Node);
+			//string meshesJson = JsonSerializer.Serialize(Meshes.MeshInfo.ToArray(), JsonSourceGenerationContext.Default.MeshConversionInfoArray);
+			//string nodesJson = JsonSerializer.Serialize(RootNode, JsonSourceGenerationContext.Default.Node);
 
-			File.WriteAllText(filepath + ".meshes.json", meshesJson);
-			File.WriteAllText(filepath + ".nodes.json", nodesJson);
+			//File.WriteAllText(filepath + ".meshes.json", meshesJson);
+			//File.WriteAllText(filepath + ".nodes.json", nodesJson);
 
-			var meshFormat = Format switch
+			MeshFormat meshFormat = Format switch
 			{
 				Format.Basic or Format.BasicDX => MeshFormat.Basic,
 				Format.Chunk => MeshFormat.Chunk,
@@ -116,6 +118,15 @@ namespace SAIO.NET.Internal
 				Format = Format,
 				NJFile = nj
 			};
+
+			if(meshFormat == MeshFormat.Chunk)
+			{
+				foreach (Node node in file.Model.GetTreeNodeEnumerable())
+				{
+					node.SkipDraw = node.MeshData == null;
+					node.Modifier = node.MeshData != null && ((ChunkMesh)node.MeshData).PolyChunks?.Any(x => x is VolumeChunk) == true;
+				}
+			}
 
 			file.MetaData.Blocks.Add(new AuthorMetaDataBlock() { Value = Author });
 			file.MetaData.Blocks.Add(new DescriptionMetaDataBlock() { Value = Description });

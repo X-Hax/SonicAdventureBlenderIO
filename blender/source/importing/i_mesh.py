@@ -172,7 +172,6 @@ class MeshImporter:
         self._mesh.normals_split_custom_set_from_vertices(
             [i_transform.c_to_bpy_vector(v.normal) for v in self._c_vertices]
         )
-        self._mesh.validate()
 
     def _convert_vertex_user_attributes(self):
         if not self._c_mesh_info.has_vertex_user_attributes:
@@ -312,6 +311,8 @@ class MeshImporter:
 
         self._convert_texcoords()
         self._convert_polygon_attributes()
+
+        self._mesh.validate()
 
         return ImportedMesh(self._mesh, mesh_info, has_weights)
 

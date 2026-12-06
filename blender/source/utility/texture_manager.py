@@ -134,6 +134,8 @@ class TexlistManager:
             texture_names: SAIO_TextureNameList,
             compiled_list: CompiledTexlist):
 
+        
+
         texture_world = obj.saio_texture_world
         texturename_world = obj.saio_texturename_world
 
@@ -181,7 +183,8 @@ class TexlistManager:
         self._root_texlist = self._get_compiled_tex_list(
             texture_list, texture_names)
 
-        parentless = set()
+        parentless: set[bpy.types.Object] = set()
+        instance_collections = set()
 
         for obj in scene.objects:
             target = obj
@@ -190,7 +193,23 @@ class TexlistManager:
             parentless.add(target)
 
         for obj in parentless:
-            self._eval_obj_materials(obj, texture_list, texture_names, self._root_texlist)
+            if obj.type == 'EMPTY' and obj.instance_type == 'COLLECTION' and obj.instance_collection is not None:
+                if obj.instance_collection in instance_collections:
+                    continue
+
+                instance_collections.add(obj.instance_collection)
+                instance_roots = set()
+                for instance_obj in obj.instance_collection.all_objects:
+                    target = instance_obj
+                    while target.parent is not None:
+                        target = target.parent
+                    instance_roots.add(target)
+
+                for instance_obj in instance_roots:
+                    self._eval_obj_materials(obj, texture_list, texture_names, self._root_texlist)    
+            else:
+
+                self._eval_obj_materials(obj, texture_list, texture_names, self._root_texlist)
 
         all_materials = set()
         for material_list in self._list_mapping.values():

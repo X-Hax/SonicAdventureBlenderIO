@@ -3,7 +3,6 @@ using SA3D.Modeling.ObjectData.Enums;
 using SA3D.Modeling.Structs;
 using SAIO.NET.Internal;
 using System;
-using System.Linq;
 
 namespace SAIO.NET.External.Structs
 {

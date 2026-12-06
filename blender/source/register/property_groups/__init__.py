@@ -5,6 +5,7 @@ from .ginja_material_properties import SAIO_Material_Ginja
 from .material_properties import SAIO_Material
 from .node_properties import SAIO_Node
 from .level_model_properties import SAIO_LevelModel
+from .level_properties import SAIO_Level
 from . import texture_properties, texturename_properties
 
 to_register = [
@@ -20,6 +21,7 @@ to_register = [
     texturename_properties.SAIO_TextureNameList,
 
     SAIO_AddonPreferences,
+    SAIO_Level,
     SAIO_Scene,
     SAIO_Mesh,
     SAIO_Material_Ginja,

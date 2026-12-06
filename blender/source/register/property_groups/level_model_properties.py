@@ -190,29 +190,25 @@ class SAIO_LevelModel(bpy.types.PropertyGroup):
 
     @staticmethod
     def evaluate_geometry_type(obj: bpy.types.Object):
-        if obj.parent is not None:
+
+        if obj.type == 'ARMATURE' and obj.parent is None:
+            return ('ANIMATED', "Object is an armature; Type forced to \"Animated\"")
+        
+        elif obj.type not in MESH_DATA_TYPES:
+            return (None, 'Does not qualify as a level model: Not a mesh or mesh-like object')
+        
+        elif obj.parent is not None:
 
             parent = obj.parent
             while parent.parent is not None:
                 parent = parent.parent
 
-            if parent.saio_land_entry.geometry_type == 'ANIMATED':
+            parent_geometry_type = SAIO_LevelModel.evaluate_geometry_type(parent)
+
+            if parent_geometry_type[0] == 'ANIMATED':
                 return (None, "Part of animated object")
-
-            elif parent.type == 'ARMATURE':
-                return (None, "Part of an armature object")
-
             else:
-                return ('STATIC', "Child of static geometry")
-
-        elif obj.type == 'ARMATURE':
-            return ('ANIMATED', "Object is an armature; Type forced to \"Animated\"")
-
-        elif obj.type not in MESH_DATA_TYPES:
-            return (None, 'Does not qualify as a level model: Not a mesh or mesh-like object')
-
-        elif obj.parent is None and len(obj.children) == 0:
-            return (obj.saio_level_model.geometry_type, None)
+                return ('STATIC', "Child object of non-animated object")
 
         else:
-            return ('STATIC', "Not a root or a child; Type is Static.")
+            return (obj.saio_level_model.geometry_type, None)

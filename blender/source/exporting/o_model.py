@@ -223,8 +223,6 @@ class ModelAssembler:
     # Node Utility functions
 
     def _correct_name(self, name: str):
-        '''Corrects a name to its export counterpart'''
-
         if not self._correct_names:
             return name
         else:

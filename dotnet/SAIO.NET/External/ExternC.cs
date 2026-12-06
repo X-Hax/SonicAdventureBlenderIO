@@ -5,8 +5,6 @@ using SAIO.NET.External.Structs;
 using SAIO.NET.Internal;
 using SAIO.NET.Internal.Texturing;
 using System;
-using System.ComponentModel;
-using System.IO;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -377,6 +375,23 @@ namespace SAIO.NET.External
 			{
 				ErrorHandler.HandleError(exception);
 				return default;
+			}
+		}
+
+		[UnmanagedCallersOnly(EntryPoint = "level_write_file")]
+		public static void LevelWriteFile(char* filepath, CLevel* level, CMeshConverterParameters parameters)
+		{
+			try
+			{
+				string filepathString = Util.ToString(filepath) ?? throw new NullReferenceException("No filepath");
+				Level internalLevel = level->ToInternal<CLevel, Level>();
+				WeightedMeshConverterParameters internalParameters = parameters.ToInternal<CMeshConverterParameters, WeightedMeshConverterParameters>();
+
+				internalLevel.WriteFile(filepathString, internalParameters);
+			}
+			catch (Exception exception)
+			{
+				ErrorHandler.HandleError(exception);
 			}
 		}
 

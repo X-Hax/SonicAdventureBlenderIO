@@ -176,4 +176,10 @@ class SAIONET(ExternalLibrary):
         )
 
         return util.array_to_list(array, POINTER(CLevel))
+
+    @classmethod
+    def level_write_file(cls, filepath: str, level: TPointer[CLevel], parameters: CMeshConverterParameters):
+        c_filepath = c_wchar_p(filepath)
+        cls._lib().level_write_file(c_filepath, level, parameters)
+
     

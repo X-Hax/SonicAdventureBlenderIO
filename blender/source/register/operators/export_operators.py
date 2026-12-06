@@ -9,6 +9,8 @@ from ..property_groups.scene_properties import SAIO_Scene
 from ...external import SAIONET, enums
 from ...exceptions import SAIODevException
 
+from ...exporting.o_level import LevelExporter
+
 class SAIO_OT_Export_Model(ExportModelBaseOperator):
     bl_idname = "saio.export_model"
     bl_label = "Sonic Adv. model (.*mdl/.nj)"
@@ -28,7 +30,12 @@ class SAIO_OT_Export_Model(ExportModelBaseOperator):
     def get_filename_ext(self, context):
         file_type = context.scene.saio_scene.internal_file_format
 
-        if file_type == 'BASIC':
+        if self.nj_file:
+            if file_type == 'GINJA':
+                return '.gj'    
+            else:
+                return '.nj'
+        elif file_type == 'BASIC':
             return ".sa1mdl"
         elif file_type == 'BASICDX':
             return ".sadxmdl"
@@ -62,5 +69,52 @@ class SAIO_OT_Export_Model(ExportModelBaseOperator):
         export_data.rotation_mode = enums.ROTATION_MODE.index(self.rotation_mode)
 
         SAIONET.model_write_file(self.filepath, pointer(export_data), self.nj_file, self.converter_parameters)
+
+        return {'FINISHED'}
+
+class SAIO_OT_Export_Level(ExportModelBaseOperator):
+    bl_idname = "saio.export_level"
+    bl_label = "Sonic Adv. level (.*lvl)"
+    bl_description = "Exports scene or selected items to an *lvl file."
+
+    filter_glob: StringProperty(
+        default="*.sa1lvl;*.sadxlvl;*.sa2lvl;*.sa2blvl;",
+        options={'HIDDEN'},
+    )
+
+    def get_filename_ext(self, context):
+        file_type = context.scene.saio_scene.internal_file_format
+
+        if file_type == 'BASIC':
+            return ".sa1lvl"
+        elif file_type == 'BASICDX':
+            return ".sadxlvl"
+        elif file_type == 'CHUNK':
+            return ".sa2lvl"
+        elif file_type == 'GINJA':
+            return ".sa2blvl"
+        else:
+            raise SAIODevException("Invalid file format")
+
+    def export(self, context):
+        super().export(context)
+
+        self.model_set_manager.evaluate_begin(context)
+        
+        level_converter = LevelExporter(
+            context,
+            self.object_manager,
+            self.model_set_manager,
+            self.mesh_converter,
+            self.rotation_mode,
+            self.force_sort,
+            True
+        )
+
+        export_data = level_converter.convert()
+        
+        self.model_set_manager.evaluate_end()
+
+        SAIONET.level_write_file(self.filepath, pointer(export_data), self.converter_parameters)
 
         return {'FINISHED'}

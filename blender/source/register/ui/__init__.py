@@ -4,6 +4,7 @@ from .mesh_panel import SAIO_PT_Mesh
 from .material_panel import SAIO_PT_Material
 from .node_panel import SAIO_PT_Node, SAIO_PT_Node_Bone
 from .level_model_panel import SAIO_PT_LevelModel
+from .level_panel import SAIO_PT_Level
 from . import texturename_panel, texture_panel, viewport_toolbar
 
 to_register = [
@@ -11,6 +12,7 @@ to_register = [
     menus.TOPBAR_MT_SAIO_Export,
 
     SAIO_PT_Scene,
+    SAIO_PT_Level,
     SAIO_PT_Mesh,
     SAIO_PT_Material,
     SAIO_PT_Node, 

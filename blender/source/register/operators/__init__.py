@@ -13,6 +13,7 @@ to_register = [
     import_operators.SAIO_OT_Import_Level,
 
     export_operators.SAIO_OT_Export_Model,
+    export_operators.SAIO_OT_Export_Level,
 
     filehandlers.SAIO_FH_Model,
     filehandlers.SAIO_FH_Level,

@@ -100,7 +100,9 @@ namespace SAIO.NET.External.Structs
 					throw new NullReferenceException("No node hierarchy provided");
 				}
 
-				context.nodes[parentIndex].AppendChild(result);
+				Node parent = context.nodes[parentIndex];
+				parent.AppendChild(result);
+				parent.SkipChildren = false;
 				Matrix4x4.Invert(context.rawNodes![parentIndex].transform, out localMatrix);
 				localMatrix = transform * localMatrix;
 			}
@@ -118,6 +120,11 @@ namespace SAIO.NET.External.Structs
 
 			result.UpdateTransforms(position, quaternion, scale);
 
+			result.NoPosition = position == Vector3.Zero;
+			result.NoRotation = quaternion == Quaternion.Identity;
+			result.NoScale = scale == Vector3.One;
+			result.SkipDraw = true;
+			result.SkipChildren = true;
 
 			return result;
 		}

@@ -134,7 +134,7 @@ class SAIO_PT_LevelModel(PropertiesPanel):
     @classmethod
     def verify(cls, context: bpy.types.Context):
 
-        error = SAIO_Scene.check_is_landtable(context)
+        error = SAIO_Scene.check_is_level(context)
         if error is not None:
             return error
 

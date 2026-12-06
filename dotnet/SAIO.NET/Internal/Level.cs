@@ -3,12 +3,15 @@ using SA3D.Modeling.Convert;
 using SA3D.Modeling.File;
 using SA3D.Modeling.File.MetaData.Blocks;
 using SA3D.Modeling.Mesh;
+using SA3D.Modeling.ObjectData;
 using SA3D.Modeling.ObjectData.Enums;
 using SA3D.Modeling.Structs;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using SA3DLevel = SA3D.Modeling.ObjectData.Level;
 using SA3DLevelModel = SA3D.Modeling.ObjectData.LevelModel;
 
 namespace SAIO.NET.Internal
@@ -144,6 +147,85 @@ namespace SAIO.NET.Internal
 			}
 
 			return [.. result];
+		}
+	
+		public void WriteFile(string filepath, WeightedMeshConverterParameters parameters)
+		{
+			SA3DLevel level = new()
+			{
+				Label = Name,
+				DrawDistance = DrawDistance,
+				Attributes = LevelAttributes,
+				TextureFileName = TextureFileName,
+				TextureListAddress = TextureListAddress,
+				Format = Format
+			};
+
+			MeshData?[] meshData = new MeshData[Models.Max(x => x.MeshIndex) + 1];
+			MeshData?[] visualMeshData = new MeshData[meshData.Length];
+			MeshData?[] collisionMeshData = new MeshData[meshData.Length];
+
+			SA3DLevelModel[] levelModels = new SA3DLevelModel[Models.Length];
+
+			Node dummy = new();
+
+			foreach ((int index, LevelModel model) in Models.Index())
+			{
+				MeshData?[] meshDataList;
+				MeshFormat meshFormat;
+
+				if (Format is Format.Basic or Format.BasicDX)
+				{
+					meshFormat = MeshFormat.Basic;
+					meshDataList = meshData;
+				}
+				else if(index < VisualCount)
+				{
+					meshFormat = Format == Format.Chunk ? MeshFormat.Chunk : MeshFormat.Ginja;
+					meshDataList = visualMeshData;
+				}
+				else
+				{
+					meshFormat = MeshFormat.Basic;
+					meshDataList = collisionMeshData;
+				}
+
+				MeshConversionInfo meshInfo = Meshes[model.MeshIndex];
+				MeshData mesh;
+				if (meshDataList[model.MeshIndex] == null)
+				{
+					dummy.MeshData = null;
+					new MeshConversionSet([meshInfo]).ConvertWeighted(dummy, meshFormat, parameters);
+					mesh = dummy.MeshData!;
+					mesh.Label = meshInfo.Mesh.Label ?? mesh.Label;
+					meshDataList[model.MeshIndex] = mesh;
+				}
+				else
+				{
+					mesh = meshDataList[model.MeshIndex]!;
+				}
+
+				model.Node.MeshData = mesh;
+
+				levelModels[index] = new(model.Node)
+				{
+					BlockBit = model.BlockBit,
+					SurfaceAttributes = model.SurfaceAttributes,
+				};
+
+				model.Node.SkipDraw = false;
+				model.Node.Modifier = meshInfo.VolumeMesh;
+			}
+
+			level.Models = new(Name + SA3DLevel.ModelsLabelPrefix, levelModels);
+
+			LevelFile file = new(level);
+
+			file.MetaData.Blocks.Add(new AuthorMetaDataBlock() { Value = Author });
+			file.MetaData.Blocks.Add(new DescriptionMetaDataBlock() { Value = Description });
+			file.MetaData.Blocks.Add(Util.ToolMetaDataBlock);
+
+			file.WriteToFile(filepath);
 		}
 	}
 }

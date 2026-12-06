@@ -148,4 +148,12 @@ FUNCTIONS = {
         ),
         structs.CArray,
     ),
+    "level_write_file": (
+        (
+            ctypes.c_wchar_p,
+            ctypes.POINTER(structs.CLevel),
+            structs.CMeshConverterParameters,
+        ),
+        None,
+    ),
 }

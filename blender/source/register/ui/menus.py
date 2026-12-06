@@ -6,7 +6,8 @@ from ..operators.import_operators import (
 )
 
 from ..operators.export_operators import (
-    SAIO_OT_Export_Model
+    SAIO_OT_Export_Model,
+    SAIO_OT_Export_Level
 )
 
 class TOPBAR_MT_SAIO_Import(bpy.types.Menu):
@@ -40,11 +41,12 @@ class TOPBAR_MT_SAIO_Export(bpy.types.Menu):
         layout = self.layout
 
         layout.label(text="Export...")
-        layout.operator(SAIO_OT_Import_Model.bl_idname)
+        layout.operator(SAIO_OT_Export_Model.bl_idname)
+        layout.operator(SAIO_OT_Export_Level.bl_idname)
 
     @staticmethod
     def menu_func(self, context):
-        self.layout.menu(SAIO_OT_Export_Model.__name__)
+        self.layout.menu(TOPBAR_MT_SAIO_Export.__name__)
 
     @classmethod
     def register(cls):

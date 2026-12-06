@@ -19,6 +19,7 @@ class SAIO_FH_Level(bpy.types.FileHandler):
     bl_idname = "SAIO_FH_level"
     bl_label = "Sonic Adv. Level (.*lvl)"
     bl_import_operator = import_operators.SAIO_OT_Import_Level.bl_idname
+    bl_export_operator = export_operators.SAIO_OT_Export_Level.bl_idname
     bl_file_extensions = ".sa1lvl;.sadxlvl;.sa2lbl;.sa2blvl"
 
     @classmethod

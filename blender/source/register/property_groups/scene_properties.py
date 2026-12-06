@@ -9,6 +9,7 @@ from bpy.props import (
 from .texture_properties import SAIO_TextureList
 from .texturename_properties import SAIO_TextureNameList
 from .chunk_properties import ChunkProperties
+from .level_properties import SAIO_Level
 
 from ...utility.general import get_addon_preferences
 
@@ -83,6 +84,11 @@ class SAIO_Scene(bpy.types.PropertyGroup, ChunkProperties):
         description="Whether the chunk models are chao chunk models (Vertex colors are formatted differently)",
         default=False
     )
+
+    level: PointerProperty(
+        type=SAIO_Level,
+        name="Level"
+    )
     
     texture_world: PointerProperty(
         type=bpy.types.World,
@@ -111,7 +117,7 @@ class SAIO_Scene(bpy.types.PropertyGroup, ChunkProperties):
         return self.texturename_world.saio_texturename_list
 
     @staticmethod
-    def check_is_landtable(context: bpy.types.Context | None = None):
+    def check_is_level(context: bpy.types.Context | None = None):
         if context is None:
             context = bpy.context
 

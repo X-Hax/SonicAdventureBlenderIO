@@ -38,7 +38,7 @@ class ModelSet:
     def __init__(self, obj: bpy.types.Object, is_object_mesh: bool):
 
         self.obj = obj
-        self.is_object_mesh = True
+        self.is_object_mesh = is_object_mesh
         self.armature_deform_object = None
 
         self._disabled_modifiers = []
@@ -110,6 +110,10 @@ class ModelSet:
             depsgraph=depsgraph)
 
     def cleanup_modifiers(self):
+        if self._edge_split_modifier is not None:
+            self.obj.modifiers.remove(self._edge_split_modifier)
+            self._edge_split_modifier = None
+
         if self._triangulate_modifier is not None:
             self.obj.modifiers.remove(self._triangulate_modifier)
             self._triangulate_modifier = None

@@ -1,12 +1,16 @@
 import bpy
 from bpy.types import Object as BObject
 
+def check_is_collection_instance(obj: bpy.types.Object):
+    return obj.type == 'EMPTY' and obj.instance_type == 'COLLECTION' and obj.instance_collection is None
+    
+
 class ObjectManager:
 
     all_objects: set[BObject]
     base_objects: set[BObject]
     object_trees: dict[BObject, set[BObject]]
-    collection_trees: dict[bpy.types.Collection, tuple[BObject | None, list[BObject]]]
+    collection_trees: dict[bpy.types.Collection, dict[BObject, set[BObject]]]
 
     def __init__(self):
         self.all_objects = set()
@@ -65,7 +69,7 @@ class ObjectManager:
         self.object_trees = self.assemble_object_trees(self.base_objects)
 
         for root in self.object_trees.keys():
-            if root.type != 'EMPTY' or root.instance_type != 'COLLECTION' or root.instance_collection is None:
+            if not check_is_collection_instance(root):
                 continue
 
             coll = root.instance_collection
@@ -76,14 +80,10 @@ class ObjectManager:
             collection_objects = set(coll.all_objects)
             self._add_armature_root(collection_objects)
             trees = self.assemble_object_trees(collection_objects)
-
             if len(trees) == 0:
                 continue
-            elif len(trees) == 1:
-                key = next(iter(trees.keys()))
-                self.collection_trees[coll] = (key, trees[key])
-            else:
-                self.collection_trees[coll] = (None, collection_objects)
+
+            self.collection_trees[coll] = self.assemble_object_trees(collection_objects)
 
             self.all_objects.update(collection_objects)
 
