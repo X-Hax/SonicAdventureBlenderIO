@@ -8,7 +8,7 @@ from bpy.props import (
 )
 
 from .base_operators import SAIOBaseFileSaveOperator
-from ...exceptions import SAIOUserException, SAIODevException
+from ...exceptions import SAIOUserException
 
 from ...external import SAIONET, CMeshConverterParameters
 from ...exporting import o_object_manager, o_modelset, o_model, o_mesh
@@ -33,14 +33,10 @@ class ExportOperator(SAIOBaseFileSaveOperator):
 
             return result
 
-    def _invoke(self, context, event):
-        self.directory_mode = True
-        return super()._invoke(context, event)
-
     def setup(self, contex: bpy.types.Context):
         pass
 
-    def draw(self, context):
+    def draw(self, context: bpy.types.Context):
         self.layout.use_property_split = True
         self.layout.use_property_decorate = False
 
