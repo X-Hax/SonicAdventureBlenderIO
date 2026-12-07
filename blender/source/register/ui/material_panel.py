@@ -182,8 +182,6 @@ class SAIO_PT_Material(PropertiesPanel):
         menu.active = saio_material.use_texture
 
         menu.prop(saio_material, "texture_id")
-        if file_format == 'GINJA':
-            menu.prop(saio_material.ginja_properties, "texture_slot")
 
         texture_node = material_setup.get_texture_node(material)
         if texture_node is not None:
