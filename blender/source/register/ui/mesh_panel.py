@@ -33,6 +33,9 @@ class SAIO_PT_Mesh(PropertiesPanel):
         type_layout = body.column()
         type_layout.active = mesh_properties.override_chunk_output
 
+        col_prop(type_layout, mesh_properties, "volume_mesh")
+        type_layout.separator(type="LINE")
+
         chunk_panel.draw_chunk_vertex_panel(type_layout, mesh_properties)
 
         if mesh_properties.override_chunk_output:

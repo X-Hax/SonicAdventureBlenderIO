@@ -8,9 +8,6 @@ def draw_chunk_vertex_panel(
         layout: bpy.types.UILayout,
         chunk_properties: ChunkProperties):
 
-    col_prop(layout, chunk_properties, "volume_mesh")
-    layout.separator(type="LINE")
-
     layout.prop(chunk_properties, "chunk_vertex_contents")
 
     if chunk_properties.chunk_vertex_contents != 'AUTO':

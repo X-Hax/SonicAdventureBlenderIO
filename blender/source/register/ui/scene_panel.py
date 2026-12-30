@@ -25,7 +25,11 @@ class SAIO_PT_Scene(PropertiesPanel):
         body.use_property_split = True
         body.use_property_decorate = False
 
-        col_prop(body, scene_properties, "chao_chunk")
+        if scene_properties.scene_type == 'MDL':
+            col_prop(body, scene_properties, "chao_chunk")
+            col_prop(body, scene_properties, "volume_mesh")
+            body.separator(type="LINE")
+
         chunk_panel.draw_chunk_vertex_panel(body, scene_properties)
         body.separator(type="LINE")
         chunk_panel.draw_chunk_polygon_panel(body, scene_properties)
@@ -49,7 +53,7 @@ class SAIO_PT_Scene(PropertiesPanel):
         row.prop(scene_properties, "file_format", text="")
         row.prop(scene_properties, "scene_type", text="")
 
-        if scene_properties.internal_file_format == 'CHUNK' and scene_properties.scene_type == 'MDL':
+        if scene_properties.internal_file_format == 'CHUNK':
             SAIO_PT_Scene.draw_chunk_output_properties(
                 layout,
                 scene_properties
