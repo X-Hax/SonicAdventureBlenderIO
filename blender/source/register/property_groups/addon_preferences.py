@@ -28,7 +28,7 @@ class SAIO_AddonPreferences(bpy.types.AddonPreferences):
         description="Whether and how to apply multi threading when e.g. exporting models",
         items=(
             ("AUTO", "Enabled - Automatic", "Use multi-threading. Automatically determine the number of thread to create"),
-            ("LIMITED", "Enabled - Limited", "Use multi-threading. Limit the number threads to use (this can also be used to exceed the number of thread used by automatic)"),
+            ("LIMITED", "Enabled - Limited", "Use multi-threading. Limit the number threads to use (this can also be used to exceed the number of threads used by automatic)"),
             ("DISABLED", "Disabled", "Don't use multi-threading")
         ),
         default="AUTO"
@@ -36,7 +36,7 @@ class SAIO_AddonPreferences(bpy.types.AddonPreferences):
 
     multi_threading_limit: IntProperty(
         name="Multi-threading limit",
-        description="The number of threads to limit processes to. This can also be used to exceed the number of thread used by automatic",
+        description="The number of threads to limit processes to. This can also be used to exceed the number of threads used by automatic",
         min=2,
         soft_max=32,
         default=2
