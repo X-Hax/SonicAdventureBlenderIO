@@ -287,9 +287,9 @@ class MeshImporter:
 
         saio_mesh: SAIO_Mesh = self._mesh.saio_mesh
         saio_mesh.volume_mesh = mesh_info.volume_mesh
-        if mesh_info.chunk_vertex_type <= 20:
-            saio_mesh.override_chunk_output = True
-            saio_mesh.chunk_vertex_type = enums.CHUNK_VERTEX_TYPE[mesh_info.chunk_vertex_type]
+        
+        saio_mesh.override_chunk_output = True
+        saio_mesh.chunk_vertex_type = enums.CHUNK_VERTEX_TYPE[mesh_info.chunk_vertex_type]
 
         if mesh_info.mesh.vertices_size == 0:
             return self._mesh

@@ -54,8 +54,7 @@ class SAIO_OT_Import_Model(BaseImportModelOperator):
 
             self.model_converter.reset()
 
-            if scene.saio_scene.internal_file_format == 'CHUNK':
-                chunk_utils.scene_chunk_settings_from_objects(scene, collection.all_objects)
+            chunk_utils.scene_chunk_settings_from_objects(scene, collection.all_objects)
 
         progress_console.update("Importing data")
 
@@ -139,8 +138,7 @@ class SAIO_OT_Import_Level(BaseImportModelOperator):
             collection = self.level_converter.convert_level(level)
             self.level_converter.reset()
 
-            if scene.saio_scene.internal_file_format == 'CHUNK':
-                chunk_utils.scene_chunk_settings_from_objects(scene, collection.all_objects)
+            chunk_utils.scene_chunk_settings_from_objects(scene, collection.all_objects)
 
         progress_console.update("Importing data")
 
